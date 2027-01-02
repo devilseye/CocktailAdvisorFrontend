@@ -6,6 +6,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import tempfile
 import urllib.error
@@ -157,9 +158,15 @@ def select(cache, kind, binary, config, now=None, inspect=probe, fetch=download)
                     known.add(layer)
                 print(f"Trivy {kind}: {repository}: UpdatedAt={dates[0].isoformat()} NextUpdate={dates[1].isoformat()}", flush=True)
                 if best is None or dates > best[0] or (dates == best[0] and best[1] == destination and not cached_layer(destination, kind)):
+                    if best is not None and best[1] != destination:
+                        shutil.rmtree(best[1].parent)
                     best = (dates, candidate, repository)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
                 print(f"WARNING: Trivy {kind}: unavailable or invalid DB at {repository}", flush=True)
+            finally:
+                # A DB can be several GiB unpacked. Keep only the current best candidate.
+                if best is None or best[1].parent != stage:
+                    shutil.rmtree(stage, ignore_errors=True)
         if best is None:
             raise ValueError(f"Trivy {kind}: no usable DB from cache or official registries")
         dates, candidate, origin = best

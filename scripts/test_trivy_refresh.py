@@ -106,6 +106,24 @@ class RefreshTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 refresh.metadata(p,"db",NOW)
 
+    def test_failed_and_losing_candidates_are_removed_before_next_download(self):
+        with tempfile.TemporaryDirectory() as root:
+            cache = pathlib.Path(root)
+            seen = []
+            def inspect(repo, tag):
+                idx = next(i for i,s in enumerate(refresh.SOURCES) if repo.startswith(s+"/"))
+                return "sha256:" + str(idx+1)*64, "sha256:" + str(idx+1)*64
+            def fetch(binary, config, dest, kind, ref):
+                earlier = [p for p in dest.parent.iterdir() if p != dest]
+                self.assertLessEqual(len(earlier), 1)
+                if seen and seen[-1] == 0:
+                    self.assertEqual([], earlier)
+                idx=len(seen);seen.append(idx)
+                materialize(dest/kind,kind,NEW if idx==2 else OLD)
+                return idx != 0
+            refresh.select(cache,"db",None,None,NOW,inspect,fetch)
+            self.assertEqual(NEW,refresh.metadata(cache/"db","db",NOW)[0])
+
     def test_manifest_digest_pins_exact_layer(self):
         manifest=json.dumps({"schemaVersion":2,"layers":[{"digest":"sha256:"+"a"*64}]}).encode()
         with patch.object(refresh,"get",return_value=manifest):
