@@ -1,7 +1,4 @@
-title = "Cocktail Advisor web secret scanning"
+title = "Cocktail Advisor web history secret scanning"
+# Scan all reachable Git history, including force-added files in ignored or generated paths.
 [extend]
 useDefault = true
-
-[[allowlists]]
-description = "Generated dependency caches and build outputs; source remains scanned"
-paths = ['''(^|/)(node_modules|\.angular|dist|coverage|work)/''']
