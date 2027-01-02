@@ -42,7 +42,7 @@ test('temporary Trivy exception accepts expired DB, strict mode and integrity re
   const metadata={Version:2,UpdatedAt:'2027-01-02T06:00:00Z',NextUpdate:'2027-01-03T06:00:00Z'};
   assert.equal(verifyTrivyDatabase(metadata,123,now),false);
   const expired={...metadata,NextUpdate:'2027-01-02T11:00:00Z'};
-  assert.equal(verifyTrivyDatabase(expired,123,now),true);
+  assert.equal(verifyTrivyDatabase(expired,123,now,true),true);
   assert.throws(()=>verifyTrivyDatabase(expired,123,now,false),/Expired/);
   assert.throws(()=>verifyTrivyDatabase({...metadata,NextUpdate:'invalid'},123,now),/Invalid/);
   assert.throws(()=>verifyTrivyDatabase({...metadata,NextUpdate:metadata.UpdatedAt},123,now),/Invalid/);

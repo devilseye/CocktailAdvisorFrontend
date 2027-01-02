@@ -12,7 +12,7 @@ run_check work/tools/gitleaks git . --log-opts=--all --config .gitleaks.toml --r
 run_check work/tools/gitleaks dir . --config .gitleaks-current.toml --redact --report-format json --report-path work/reports/gitleaks-current.json
 if bash scripts/ensure-trivy-db.sh; then
   run_check node scripts/trivy-config-regression.mjs
-  run_check work/tools/trivy fs --list-all-pkgs --config trivy.yaml --cache-dir work/trivy-cache --format json --output work/reports/trivy-source.json .
+  run_check work/tools/trivy fs --skip-db-update --list-all-pkgs --config trivy.yaml --cache-dir work/trivy-cache --format json --output work/reports/trivy-source.json .
   run_check node scripts/verify-trivy-db.mjs
   run_check node scripts/verify-security-reports.mjs
 else

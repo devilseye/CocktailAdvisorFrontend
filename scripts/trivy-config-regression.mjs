@@ -14,7 +14,7 @@ try {
   for (const dir of [root, join(root,'work')]) await writeFile(join(dir,'package-lock.json'),lock);
   const report = join(root, 'result.json');
   const result = spawnSync(resolve('work/tools/trivy'), [
-    'fs', '--config', resolve('trivy.yaml'), '--cache-dir', resolve('work/trivy-cache'),
+    'fs', '--skip-db-update', '--config', resolve('trivy.yaml'), '--cache-dir', resolve('work/trivy-cache'),
     '--format', 'json', '--output', report, root
   ], { encoding: 'utf8', timeout: 180000 });
   assert.equal(result.status, 1, result.stderr);

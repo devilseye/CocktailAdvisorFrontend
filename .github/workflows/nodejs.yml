@@ -37,6 +37,7 @@ jobs:
           test "$(npm --version)" = "12.2.0"
       - name: Policy regression and lockfile validation
         run: |
+          python3 -m unittest discover -s scripts -p 'test_trivy_refresh.py'
           node --test scripts/*.test.mjs
           node scripts/verify-install-scripts.mjs --lock-only
       - run: npm ci
