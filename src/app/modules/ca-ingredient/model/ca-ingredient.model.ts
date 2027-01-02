@@ -1,6 +1,6 @@
 import {CaIngredientCategory} from './ca-ingredient-category.model';
 
-export class CaIngredient {
+export interface CaIngredient {
   id: string;
   name: string;
   description: string;

@@ -1,32 +1,37 @@
-# CocktailAdvisorFrontend Application [![Actions Status](https://github.com/devilseye/CocktailAdvisorFrontend/workflows/Angular%20CI/badge.svg)](https://github.com/devilseye/CocktailAdvisorFrontend/actions)
+# Cocktail Advisor — web prototype
 
+[![Angular CI](https://github.com/devilseye/CocktailAdvisorFrontend/actions/workflows/nodejs.yml/badge.svg?branch=develop)](https://github.com/devilseye/CocktailAdvisorFrontend/actions/workflows/nodejs.yml)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.3.21.
+The project is still a technical prototype: existing pages load local mock JSON, not the future backend. Product UX/API functionality starts after its approved stages.
 
-## Development server
+## Baseline tooling (CA-01)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Node.js `24.24.0` (`.nvmrc`), npm `12.2.0`, Angular `22.3.4`, CLI/build `22.3.2`, Material/CDK `22.3.6`, TypeScript `6.0.3`. Angular 22 compatibility: [official matrix](https://angular.dev/reference/versions).
 
-## Code scaffolding
+```sh
+nvm use
+npm install --global npm@12.2.0 --ignore-scripts --no-audit --no-fund
+node scripts/verify-install-scripts.mjs --lock-only
+npm ci
+node scripts/verify-install-scripts.mjs
+npm start
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Open http://localhost:4200. Only the current mock screens are expected.
 
-## Build
+## Verification
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+node scripts/production-smoke.mjs
+CHROME_BIN=/path/to/google-chrome node scripts/browser-smoke.mjs
+npm audit --audit-level=high
+node --test scripts/*.test.mjs
+```
 
-## Running unit tests
+The production smoke validates the generated app and local assets. Browser smoke serves the production bundle on a temporary loopback port (not a deployable server) and checks existing desktop/mobile prototype routes; `CHROME_BIN` is mandatory. Tests use the Angular CLI's standard Vitest/jsdom builder and automatic spec discovery. No obsolete Protractor/Karma command remains.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
-
-## Material Design Color Theme
-
-To get information on style guild go check out the Light Theme [Material Design Light Color Theme](https://material.io/resources/color/#!/?view.left=0&view.right=0&secondary.color=fff2ed&primary.color=fffbc8) and [Material Design Dark Color Theme](https://material.io/resources/color/#!/?view.left=0&view.right=1&primary.color=110707)
+See [baseline evidence, security and CI gates](docs/BASELINE.md), [local guide](docs/README.md), and [central project documentation](https://github.com/devilseye/CocktailAdvisorBackend/tree/develop/docs).

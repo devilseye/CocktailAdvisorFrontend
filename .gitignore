@@ -45,3 +45,7 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+# Angular CLI and security tooling (generated only)
+/.angular/
+/work/

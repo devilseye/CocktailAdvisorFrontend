@@ -1,4 +1,4 @@
-export class CaCocktailCategory {
+export interface CaCocktailCategory {
   id: string;
   name: string;
   imageLink?: string;

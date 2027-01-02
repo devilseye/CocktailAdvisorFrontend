@@ -1,4 +1,4 @@
-export class CaPreparationMethod {
+export interface CaPreparationMethod {
   id: string;
   name: string;
   description: string;

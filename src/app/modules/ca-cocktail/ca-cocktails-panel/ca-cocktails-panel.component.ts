@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { CaCocktailsPanelService } from './ca-cocktails-panel.service';
 import { CaCocktail } from '../model/ca-cocktail.model';
@@ -17,6 +17,7 @@ import { CaCocktailDetailsComponent } from '../ca-cocktail-details/ca-cocktail-d
 export class CaCocktailsPanelComponent implements OnInit, OnDestroy {
 
   cocktails: CaCocktail[] = [];
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private unsubscribe: Subject<void> = new Subject();
   private readonly caCocktailsPanelService = inject(CaCocktailsPanelService);
 
@@ -26,6 +27,7 @@ export class CaCocktailsPanelComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((cocktails: CaCocktail[]) => {
         this.cocktails = cocktails;
+          this.changeDetector.markForCheck();
     });
   }
 

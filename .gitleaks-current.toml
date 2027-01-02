@@ -1,0 +1,7 @@
+title = "Cocktail Advisor web worktree secret scanning"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated directories at repository root only; nested source paths remain scanned"
+paths = ['''^(node_modules|\.angular|dist|coverage|work)/''']

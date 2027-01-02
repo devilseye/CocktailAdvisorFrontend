@@ -1,4 +1,4 @@
-export class CaGlassware {
+export interface CaGlassware {
   id: string;
   name: string;
   imageLink: string;
