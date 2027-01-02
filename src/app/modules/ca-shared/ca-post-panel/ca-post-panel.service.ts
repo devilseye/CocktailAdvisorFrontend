@@ -22,7 +22,7 @@ export class CaPostPanelService {
   }
 
   // TODO implementation is required
-  public getPostLikes(post: CaPost): string {
+  public getPostLikes(): string {
     return '44';
   }
 }

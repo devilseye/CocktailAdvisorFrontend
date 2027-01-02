@@ -1,6 +1,6 @@
 import {CaMeasureUnit} from '../../ca-ingredient/model/ca-measure-unit.model';
 
-export class CaCocktailIngredient {
+export interface CaCocktailIngredient {
   id: string;
   ingredient: CaCocktailIngredient;
   count: number;

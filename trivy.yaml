@@ -1,0 +1,27 @@
+severity:
+  - HIGH
+  - CRITICAL
+exit-code: 1
+pkg:
+  include-dev-deps: true
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - .git
+    - work
+    - node_modules
+    - .angular
+    - dist
+    - coverage
+db:
+  no-progress: true
+  repository:
+    - mirror.gcr.io/aquasec/trivy-db:2
+    - ghcr.io/aquasecurity/trivy-db:2
+  java-repository:
+    - ghcr.io/aquasecurity/trivy-java-db:1
+misconfiguration:
+  checks-bundle-repository: ghcr.io/aquasecurity/trivy-checks:2

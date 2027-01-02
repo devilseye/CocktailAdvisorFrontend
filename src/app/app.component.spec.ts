@@ -1,26 +1,26 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import {describe, beforeEach, it, expect} from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        AppComponent
-      ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
-  }));
+  });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it(`should have as title 'Cocktail Advisor'`, () => {
+  it("should have as title 'Cocktail Advisor'", async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.appTitle).toEqual('Cocktail Advisor');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.appTitle).toEqual('Cocktail Advisor');
+    expect(fixture.nativeElement.textContent).toContain('Cocktail Advisor');
   });
 });

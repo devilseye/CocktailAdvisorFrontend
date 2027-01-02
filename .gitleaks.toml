@@ -1,0 +1,7 @@
+title = "Cocktail Advisor web secret scanning"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated dependency caches and build outputs; source remains scanned"
+paths = ['''(^|/)(node_modules|\.angular|dist|coverage|work)/''']

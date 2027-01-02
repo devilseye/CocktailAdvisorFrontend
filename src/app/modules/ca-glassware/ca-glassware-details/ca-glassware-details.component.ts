@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Subject } from 'rxjs';
@@ -18,6 +18,7 @@ import { CaGlassware } from '../../ca-inventory/model/ca-glassware.model';
 export class CaGlasswareDetailsComponent implements OnInit, OnDestroy {
 
   glasswares: CaGlassware[] = [];
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private unsubscribe: Subject<void> = new Subject();
   private readonly caGlasswareDetailsService = inject(CaGlasswareDetailsService);
 
@@ -27,6 +28,7 @@ export class CaGlasswareDetailsComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.unsubscribe))
         .subscribe((glasswares: CaGlassware[]) => {
           this.glasswares = glasswares;
+          this.changeDetector.markForCheck();
         });
   }
 

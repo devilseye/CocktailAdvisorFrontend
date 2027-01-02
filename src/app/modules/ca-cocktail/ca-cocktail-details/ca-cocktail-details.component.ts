@@ -20,6 +20,6 @@ import { CaCocktail } from '../model/ca-cocktail.model';
 })
 export class CaCocktailDetailsComponent {
 
-  @Input()
-  cocktail: CaCocktail;
+  @Input({required: true})
+  cocktail!: CaCocktail;
 }

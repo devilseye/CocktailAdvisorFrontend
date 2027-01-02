@@ -8,7 +8,7 @@ export interface CaPost {
 
 export enum CaCategoryTypes {
   COCKTAIL = 'cocktails',
-  BARWARE = 'barware',
-  GLASSWARE = 'glassware'
+  BARWARE = 'barwares',
+  GLASSWARE = 'glasswares'
 }
 

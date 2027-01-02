@@ -1,24 +1,101 @@
 name: Angular CI
 
 on:
+  pull_request:
+    branches: [develop]
   push:
+    branches: [develop]
+  workflow_dispatch:
+  schedule:
+    # Saturday 03:30 Europe/Samara.
+    - cron: '30 23 * * 5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Use Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: 20
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
           cache: npm
-      - name: npm install, build, and test
+          cache-dependency-path: package-lock.json
+      - name: Install and verify the pinned npm toolchain
         run: |
-          npm ci
-          npm run build --if-present
-          npm test
-          npm run lint
-        env:
-          CI: true
+          npm install --global npm@12.2.0 --ignore-scripts --no-audit --no-fund
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "$(npm --version)" = "12.2.0"
+      - name: Policy regression and lockfile validation
+        run: |
+          node --test scripts/*.test.mjs
+          node scripts/verify-install-scripts.mjs --lock-only
+      - run: npm ci
+      - name: Verify reviewed install scripts
+        run: node scripts/verify-install-scripts.mjs
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Production asset smoke
+        run: node scripts/production-smoke.mjs
+      - name: Real browser smoke on the built prototype
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/browser-smoke.mjs
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=high
+      - name: Dependency inventory and license information
+        run: |
+          mkdir -p work/reports
+          npm sbom --sbom-format cyclonedx > work/reports/web-sbom.cdx.json
+          node scripts/verify-sbom.mjs work/reports/web-sbom.cdx.json
+      - name: SBOM
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-sbom
+          path: work/reports/web-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 7
+
+  source-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+      - name: Install checksum-verified scanners
+        run: bash scripts/install-security-tools.sh
+      - name: Vulnerability cache date
+        id: cache-date
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore and retain Trivy databases
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            work/trivy-cache/db
+            work/trivy-cache/policy
+          key: ca-web-source-${{ runner.os }}-0.75.0-db2-policy2-${{ steps.cache-date.outputs.day }}
+          restore-keys: |
+            ca-web-source-${{ runner.os }}-0.75.0-db2-policy2-
+      - name: History, current source, fresh database, negative fixture and dependency scans
+        run: bash scripts/security-checks.sh
+      - name: Security reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-source-security
+          path: work/reports/
+          retention-days: 7
