@@ -37,11 +37,16 @@ test('security report validation fails closed for empties and findings',()=>{
   assert.throws(()=>verifySecurityReports([],[],{Results:[{...good.Results[0],Vulnerabilities:[{Severity:'HIGH'}]}]},lock),/high\/critical/);
 });
 
-test('freshness gate rejects expired, empty and invalid vulnerability databases',()=>{
+test('temporary Trivy exception accepts expired DB, strict mode and integrity reject invalid data',()=>{
   const now=Date.parse('2027-01-02T12:00:00Z');
   const metadata={Version:2,UpdatedAt:'2027-01-02T06:00:00Z',NextUpdate:'2027-01-03T06:00:00Z'};
-  verifyTrivyDatabase(metadata,123,now);
-  assert.throws(()=>verifyTrivyDatabase({...metadata,NextUpdate:'2027-01-02T11:00:00Z'},123,now),/Expired/);
+  assert.equal(verifyTrivyDatabase(metadata,123,now),false);
+  const expired={...metadata,NextUpdate:'2027-01-02T11:00:00Z'};
+  assert.equal(verifyTrivyDatabase(expired,123,now),true);
+  assert.throws(()=>verifyTrivyDatabase(expired,123,now,false),/Expired/);
+  assert.throws(()=>verifyTrivyDatabase({...metadata,NextUpdate:'invalid'},123,now),/Invalid/);
+  assert.throws(()=>verifyTrivyDatabase({...metadata,NextUpdate:metadata.UpdatedAt},123,now),/Invalid/);
+  assert.throws(()=>verifyTrivyDatabase({...metadata,UpdatedAt:'2027-01-02T13:00:00Z'},123,now),/Invalid/);
   assert.throws(()=>verifyTrivyDatabase(metadata,0,now),/Empty/);
   assert.throws(()=>verifyTrivyDatabase({...metadata,UpdatedAt:'invalid'},123,now),/Invalid/);
   assert.throws(()=>verifyTrivyDatabase({...metadata,Version:1},123,now),/schema/);

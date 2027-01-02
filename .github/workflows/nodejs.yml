@@ -90,7 +90,7 @@ jobs:
           key: ca-web-source-${{ runner.os }}-0.75.0-db2-policy2-${{ steps.cache-date.outputs.day }}
           restore-keys: |
             ca-web-source-${{ runner.os }}-0.75.0-db2-policy2-
-      - name: History, current source, fresh database, negative fixture and dependency scans
+      - name: History, current source, database validation, negative fixture and dependency scans
         run: bash scripts/security-checks.sh
       - name: Security reports
         if: always()
